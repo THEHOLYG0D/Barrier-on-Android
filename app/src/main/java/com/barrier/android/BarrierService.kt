@@ -40,6 +40,9 @@ class BarrierService : Service(), BarrierEventListener {
         private val _logs = MutableStateFlow<List<String>>(emptyList())
         val logs: StateFlow<List<String>> = _logs
 
+        @Volatile var keymapperEnabled: Boolean = false
+        @Volatile var activeProfile: KeymapProfile? = null
+
         fun appendLog(msg: String) {
             _logs.value = (_logs.value + msg).takeLast(100)
         }
@@ -51,7 +54,13 @@ class BarrierService : Service(), BarrierEventListener {
     private var job: Job? = null
     private var prevShowIme: String? = null
     private var screenWidth = 1080
+    private var screenHeight = 2400
     private var lastX = 0
+    private var lastY = 0
+    private val activeTapSlots = mutableMapOf<String, Int>()
+    private var aimMode = false
+    private var aimPanX = 0
+    private var aimPanY = 0
     private var leftButtonDown = false
     private var edgeStartX: Int? = null
     private var edgeBackTriggered = false
@@ -113,6 +122,7 @@ class BarrierService : Service(), BarrierEventListener {
         }
         val (w, h) = getTargetDimensions(orientation)
         screenWidth = w
+        screenHeight = h
         appendLog("Screen: ${w}x${h} (mode=$orientation)")
 
         job = scope.launch(Dispatchers.IO) {
@@ -222,8 +232,48 @@ class BarrierService : Service(), BarrierEventListener {
     }
 
     override fun onLog(message: String) = appendLog(message)
+    private fun pctToPanelCoords(xPct: Double, yPct: Double): Pair<Int, Int> {
+        val minDim = minOf(screenWidth, screenHeight)
+        val maxDim = maxOf(screenWidth, screenHeight)
+        return if (screenWidth > screenHeight) {
+            val px = ((1.0 - yPct / 100.0) * minDim).toInt().coerceIn(0, minDim - 1)
+            val py = ((xPct / 100.0) * maxDim).toInt().coerceIn(0, maxDim - 1)
+            px to py
+        } else {
+            val px = ((xPct / 100.0) * minDim).toInt().coerceIn(0, minDim - 1)
+            val py = ((yPct / 100.0) * maxDim).toInt().coerceIn(0, maxDim - 1)
+            px to py
+        }
+    }
+
     override fun onMouseMove(x: Int, y: Int) {
+        if (aimMode) {
+            val dx = x - lastX
+            val dy = y - lastY
+            lastX = x
+            lastY = y
+            if (dx != 0 || dy != 0) {
+                val (cx, cy) = pctToPanelCoords(65.0, 50.0)
+                if (screenWidth > screenHeight) {
+                    aimPanX -= dy
+                    aimPanY += dx
+                } else {
+                    aimPanX += dx
+                    aimPanY += dy
+                }
+                if (kotlin.math.abs(aimPanX - cx) > 200 || kotlin.math.abs(aimPanY - cy) > 200) {
+                    uinput?.touch(8, aimPanX, aimPanY, false)
+                    aimPanX = cx
+                    aimPanY = cy
+                    uinput?.touch(8, aimPanX, aimPanY, true)
+                } else {
+                    uinput?.touch(8, aimPanX, aimPanY, true)
+                }
+            }
+            return
+        }
         lastX = x
+        lastY = y
         if (leftButtonDown && !edgeBackTriggered) {
             edgeStartX?.let { startX ->
                 val draggedInward = if (startX <= 60) (x - startX >= 40) else (startX - x >= 40)
@@ -239,6 +289,11 @@ class BarrierService : Service(), BarrierEventListener {
     override fun onMouseButton(button: Int, down: Boolean) {
         when (button) {
             1 -> {
+                if (aimMode) {
+                    val (fx, fy) = pctToPanelCoords(85.0, 75.0)
+                    uinput?.touch(7, fx, fy, down)
+                    return
+                }
                 leftButtonDown = down
                 if (down) {
                     edgeBackTriggered = false
@@ -258,6 +313,56 @@ class BarrierService : Service(), BarrierEventListener {
     }
     override fun onMouseWheel(xDelta: Int, yDelta: Int) { uinput?.mouseWheel(xDelta, yDelta) }
     override fun onKeyEvent(linuxKeyCode: Int, down: Boolean) { uinput?.keyEvent(linuxKeyCode, down) }
+
+    override fun onRawKeyEvent(keyId: Int, mask: Int, down: Boolean, isRepeat: Boolean): Boolean {
+        if (!keymapperEnabled) return false
+        if (keyId == 0xEFBE && down && !isRepeat) { // F1 toggles FPS Aim Mode
+            aimMode = !aimMode
+            if (aimMode) {
+                val (cx, cy) = pctToPanelCoords(65.0, 50.0)
+                aimPanX = cx
+                aimPanY = cy
+                uinput?.touch(8, aimPanX, aimPanY, true)
+                appendLog("FPS Aim Mode: ON (F1 to exit)")
+            } else {
+                uinput?.touch(8, aimPanX, aimPanY, false)
+                appendLog("FPS Aim Mode: OFF")
+            }
+            return true
+        }
+        val profile = activeProfile ?: return false
+        val match = profile.controls.firstOrNull { KeymapProfile.matches(it.keyCombo, keyId, mask) } ?: return false
+
+        when (match) {
+            is GameControl.Tap -> {
+                if (isRepeat) return true
+                val (tx, ty) = pctToPanelCoords(match.xPct, match.yPct)
+                if (down) {
+                    if (!activeTapSlots.containsKey(match.keyCombo)) {
+                        val used = activeTapSlots.values.toSet()
+                        val freeSlot = (0..6).firstOrNull { it !in used } ?: return true
+                        activeTapSlots[match.keyCombo] = freeSlot
+                        uinput?.touch(freeSlot, tx, ty, true)
+                    }
+                } else {
+                    val slot = activeTapSlots.remove(match.keyCombo)
+                    if (slot != null) {
+                        uinput?.touch(slot, tx, ty, false)
+                    }
+                }
+                return true
+            }
+            is GameControl.Swipe -> {
+                if (down && !isRepeat) {
+                    val (x1, y1) = pctToPanelCoords(match.x1Pct, match.y1Pct)
+                    val (x2, y2) = pctToPanelCoords(match.x2Pct, match.y2Pct)
+                    val dur = (12000.0 / match.speed.coerceAtLeast(50.0)).toInt().coerceIn(50, 400)
+                    uinput?.swipe(x1, y1, x2, y2, dur)
+                }
+                return true
+            }
+        }
+    }
     override fun onScreenEnter(x: Int, y: Int) {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         if (!pm.isInteractive) {

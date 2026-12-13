@@ -23,6 +23,7 @@ interface BarrierEventListener {
     fun onMouseButton(button: Int, down: Boolean)
     fun onMouseWheel(xDelta: Int, yDelta: Int)
     fun onKeyEvent(linuxKeyCode: Int, down: Boolean)
+    fun onRawKeyEvent(keyId: Int, mask: Int, down: Boolean, isRepeat: Boolean): Boolean = false
     fun onScreenEnter(x: Int, y: Int)
     fun onScreenLeave()
     fun onClipboardText(text: String)
@@ -208,6 +209,9 @@ class BarrierClient(
     }
 
     private fun handleKey(keyId: Int, mask: Int, button: Int, down: Boolean, isRepeat: Boolean) {
+        if (listener.onRawKeyEvent(keyId, mask, down, isRepeat)) {
+            return
+        }
         // Sync NumLock state with PC (Barrier KeyModifierNumLock = 0x0010)
         val pcNumLock = (mask and 0x0010) != 0
         if (keyId != 0xEF7F && lastNumLock != pcNumLock) {

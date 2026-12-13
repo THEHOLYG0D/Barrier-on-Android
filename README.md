@@ -1,21 +1,25 @@
 <div align="center">
   <img src="docs/icon.png" alt="Barrier Android Logo" width="110" />
   <h1>Barrier Android</h1>
-  <p><strong>Native, low-latency Barrier / InputLeap / Deskflow client for rooted Android devices</strong></p>
+  <p><strong>Native, low-latency Barrier / InputLeap / Deskflow KVM client &amp; Game Keymapper for rooted Android devices</strong></p>
 
   ![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
   ![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20Magisk-blue?style=flat-square)
   ![Language](https://img.shields.io/badge/Kotlin%20%2B%20C-uinput-7F52FF?style=flat-square)
-  ![Release](https://img.shields.io/badge/Release-v1.0-00D2FF?style=flat-square)
+  ![Release](https://img.shields.io/badge/Release-v2.0-00D2FF?style=flat-square)
 </div>
 
 ---
 
 ## Overview
 
-**Barrier Android** lets you control your rooted Android device using your PC's mouse and keyboard over LAN—just like a second monitor—by speaking the Barrier TCP protocol and injecting hardware-level events directly through `/dev/uinput`.
+**Barrier Android** is a **software KVM client first** and a **hardware-level Game Mapper / Keymapper second**.
 
-## Features
+Control your rooted Android phone or tablet using your PC's mouse and keyboard over LAN—just like a second monitor—by speaking the Barrier TCP protocol and injecting events directly through `/dev/uinput`. When you want to play Android games with your PC keyboard and mouse, flip the `🎮` switch in the header to unlock the **GameMapper** engine with a visual overlay editor and **BlueStacks `.cfg` profile support**.
+
+---
+
+## Core KVM Features
 
 - **Hardware-Level Input (`/dev/uinput`):** Real native Android mouse cursor (`EV_REL`), scroll wheel, and full keyboard + Numpad with automatic NumLock state syncing.
 - **Orientation Modes:** `Auto`, `Portrait`, and `Landscape` toggles to keep X/Y coordinates aligned on rotation.
@@ -33,11 +37,34 @@
 - **Soft Keyboard Suppression:** Hides the on-screen keyboard while connected and restores your system setting on disconnect.
 - **Copyable Logs:** Selectable log view with a one-tap **Copy** button.
 
-## Screenshot
+---
+
+## GameMapper / Keymapper Features (v2.0)
+
+- **Visual Overlay Keymapper:** Place and drag **Tap (`🎯`)** and **Swipe (`👆`)** nodes directly over your game screen, press any key on your PC keyboard to bind it, or drag nodes into the **`🗑️` trash zone** to delete.
+- **Live Input Testing & Opacity Slider:** Test your keybindings live while the editor is open, adjust node visibility (`0%–100%`) with the `👁️` slider, or tap `👁️` to hide all nodes.
+- **Floating Barrier Bubble:** Draggable, borderless bubble that remembers its position, fades from `50%` → `10%` opacity after 3 seconds, and can be set to `Off`, `Always`, or `Selected Game` (via `su` foreground-app detection).
+- **BlueStacks `.cfg` Import & Per-Game Profiles:** Import existing BlueStacks `.cfg` keymaps or create new configs per game, stored at `/sdcard/Android/data/com.barrier.android/files/keymaps/<package>/<config>.json`.
+- **Tabular Config Inspector:** Tap any saved config to rename it or view/rebind keys in a clean `INPUT | ACTION` table.
+- **FPS Aim / Camera Look Mode (`F1`):** Press `F1` to toggle mouse-look panning with automatic 360° re-centering and Left-click to fire.
+
+---
+
+## Screenshots
 
 <div align="center">
-  <img src="docs/screenshot.png" alt="Barrier Android UI" width="320" />
+  <img src="docs/screenshot.png" alt="Connection Tab" width="260" />
+  <img src="docs/GameMapperTab.png" alt="GameMapper Tab" width="260" />
+  <img src="docs/SelectNewApp.png" alt="Select Game" width="260" />
 </div>
+
+<div align="center">
+  <img src="docs/AddEditNewConfig.png" alt="Config Inspector" width="260" />
+  <img src="docs/EditingOveralyInApp.png" alt="Overlay Editor" width="260" />
+  <img src="docs/NFS_No_Limits.png" alt="In-Game Keymapper" width="420" />
+</div>
+
+---
 
 ## Requirements
 

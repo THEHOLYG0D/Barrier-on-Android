@@ -47,6 +47,14 @@ class UinputBridge(private val context: Context) {
         send("K $linuxKeyCode ${if (down) 1 else 0}")
     }
 
+    fun touch(slot: Int, x: Int, y: Int, down: Boolean) {
+        send("T $slot $x $y ${if (down) 1 else 0}")
+    }
+
+    fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Int = 120) {
+        send("S $x1 $y1 $x2 $y2 $durationMs")
+    }
+
     private fun send(cmd: String) {
         try {
             writer?.apply {
