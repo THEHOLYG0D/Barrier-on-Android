@@ -1,30 +1,53 @@
-# Barrier Android (Root)
+<div align="center">
+  <img src="docs/icon.png" alt="Barrier Android Logo" width="110" />
+  <h1>Barrier Android</h1>
+  <p><strong>Native, low-latency Barrier / InputLeap / Deskflow client for rooted Android devices</strong></p>
 
-A native Android client for [Barrier](https://github.com/debauchee/barrier) / InputLeap / Deskflow, using root (`/dev/uinput`) for low-latency, hardware-level mouse and keyboard input.
+  ![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+  ![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20Magisk-blue?style=flat-square)
+  ![Language](https://img.shields.io/badge/Kotlin%20%2B%20C-uinput-7F52FF?style=flat-square)
+  ![Release](https://img.shields.io/badge/Release-v1.0-00D2FF?style=flat-square)
+</div>
+
+---
+
+## Overview
+
+**Barrier Android** lets you control your rooted Android device using your PC's mouse and keyboard over LAN—just like a second monitor—by speaking the Barrier TCP protocol and injecting hardware-level events directly through `/dev/uinput`.
 
 ## Features
 
-- **Native Mouse & Keyboard (`/dev/uinput`):** Real Android mouse cursor (`EV_REL`), full keyboard + Numpad with automatic NumLock sync, and scroll wheel.
-- **Orientation Support:** `Auto`, `Portrait`, and `Landscape` modes to match X/Y screen dimensions.
+- **Hardware-Level Input (`/dev/uinput`):** Real native Android mouse cursor (`EV_REL`), scroll wheel, and full keyboard + Numpad with automatic NumLock state syncing.
+- **Orientation Modes:** `Auto`, `Portrait`, and `Landscape` toggles to keep X/Y coordinates aligned on rotation.
 - **Scrcpy-Style Shortcuts:**
-  - **Middle-click** / `Alt + H` → Home
-  - **Right-click** / `Alt + B` → Back
-  - **4th-click** / `Alt + S` → Recents
-  - **5th-click** / `Alt + M` → Menu
-  - `Alt + P` → Power, `Alt + Up/Down` → Volume
+  | Input | Action |
+  | :--- | :--- |
+  | **Middle-click** / `Alt + H` | Home |
+  | **Right-click** / `Alt + B` | Back |
+  | **4th-click** / `Alt + S` | Recents / App Switch |
+  | **5th-click** / `Alt + M` | Menu |
+  | `Alt + P` | Power |
+  | `Alt + Up` / `Alt + Down` | Volume Up / Down |
 - **Clipboard Sync (`DCLP`):** Syncs copied text between your PC and Android.
-- **Auto-Reconnect & Wake Options:** Automatic reconnection on drop, wake-on-cursor-enter (`CINN`), or optional **Keep screen on while connected**.
-- **Soft Keyboard Suppression:** Automatically hides the on-screen keyboard while connected and restores your setting on disconnect.
+- **Auto-Reconnect & Wake Options:** Automatically reconnects on drop, wakes the screen on cursor enter (`CINN`), or optionally keeps the screen on while connected.
+- **Soft Keyboard Suppression:** Hides the on-screen keyboard while connected and restores your system setting on disconnect.
+- **Copyable Logs:** Selectable log view with a one-tap **Copy** button.
+
+## Screenshot
+
+<div align="center">
+  <img src="docs/screenshot.png" alt="Barrier Android UI" width="320" />
+</div>
 
 ## Requirements
 
 - Rooted Android device (KernelSU / Magisk) with `/dev/uinput` access
-- Barrier Server running on your PC (port `24800` by default)
+- **Barrier Server** (or InputLeap / Deskflow in Barrier-compatible mode) running on your PC (default port `24800`)
 
-## Building
+## Building from Source
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK will be output to `app/build/outputs/apk/debug/app-debug.apk`.
