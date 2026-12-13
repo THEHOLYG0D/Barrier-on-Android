@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.BarrierAndroid" parent="Theme.Material3.DayNight.NoActionBar">
+    </style>
+</resources>
