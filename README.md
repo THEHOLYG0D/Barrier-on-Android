@@ -51,3 +51,10 @@
 ```
 
 The debug APK will be output to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Known Issues & Limitations
+
+- **Root Required:** Uses `/dev/uinput` via `su`, so a rooted device (KernelSU / Magisk) is required.
+- **Android → PC Clipboard:** Android 10+ restricts background apps from reading the clipboard while another app is in focus. PC → Android clipboard sync works anywhere, whereas Android → PC only triggers when Barrier Android is in the foreground.
+- **No Visual Edge-Back Arrow:** Android's predictive back arrow animation only renders for `SOURCE_TOUCHSCREEN` swipes. Mouse input (`SOURCE_MOUSE`) triggers `KEY_BACK` directly (via Right-click, `Alt + B`, or edge-drag) without the edge arrow animation.
+- **Screen-Edge Jitter:** Resting your PC cursor right on the shared screen border can cause rapid enter/leave switches from minor mouse sensor jitter. Setting a small **Switch delay** in Barrier Server's *Configure Server → Advanced* settings resolves this.
